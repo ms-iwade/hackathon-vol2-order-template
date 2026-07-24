@@ -1,10 +1,8 @@
 import { defineBackend } from "@aws-amplify/backend";
-import { RemovalPolicy, Stack } from "aws-cdk-lib";
+import { Stack } from "aws-cdk-lib";
 import { AppSyncAuthorizationType, EventApi } from "aws-cdk-lib/aws-appsync";
-import { EventBus, Rule } from "aws-cdk-lib/aws-events";
-import { CloudWatchLogGroup } from "aws-cdk-lib/aws-events-targets";
+import { EventBus } from "aws-cdk-lib/aws-events";
 import { PolicyStatement, Role, ServicePrincipal } from "aws-cdk-lib/aws-iam";
-import { LogGroup, RetentionDays } from "aws-cdk-lib/aws-logs";
 import { CfnPipe } from "aws-cdk-lib/aws-pipes";
 import { auth } from "./auth/resource";
 import { EventConsumer } from "./custom/event-consumer/resource";
@@ -21,22 +19,13 @@ const backend = defineBackend({
 });
 
 // ドメインイベント用のEventBridgeカスタムバス。
-// キャッチオールルール → CloudWatch Logs は「イベントがバスに届いたか」を
-// 確認するための常設デバッグ装置（docs/specs/order-sync-path.md）
+// 注: キャッチオール → CloudWatch Logs の常設デバッグ装置は、共有アカウントの
+// CloudWatch Logs リソースポリシー上限（10/アカウント/リージョン。実質ハード制限）に
+// 抵触してデプロイが失敗するため削除した。イベント到達確認が必要なときは
+// 一時的にルールを足すか、各コンシューマの Lambda ログを correlationId で追う。
 const eventsStack = backend.createStack("events");
 
 const eventBus = new EventBus(eventsStack, "DomainEventBus");
-
-const catchAllLogGroup = new LogGroup(eventsStack, "DomainEventCatchAllLogs", {
-  retention: RetentionDays.ONE_WEEK,
-  removalPolicy: RemovalPolicy.DESTROY,
-});
-
-new Rule(eventsStack, "CatchAllRule", {
-  eventBus,
-  eventPattern: { account: [Stack.of(eventsStack).account] },
-  targets: [new CloudWatchLogGroup(catchAllLogGroup)],
-});
 
 const orderTable = backend.data.resources.tables["Order"];
 const placeOrderLambda = backend.placeOrder.resources.lambda;
