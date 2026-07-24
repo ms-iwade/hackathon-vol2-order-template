@@ -103,6 +103,23 @@ li {
   padding: 0.5rem 0.75rem;
 }
 
+.product-item {
+  align-items: center;
+}
+
+.product-image {
+  width: 72px;
+  height: 54px;
+  flex: none;
+  object-fit: cover;
+  border-radius: 4px;
+  background: #f2f2f2;
+}
+
+.product-name {
+  flex: 1;
+}
+
 .cart-total {
   font-weight: 600;
   margin-bottom: 1rem;

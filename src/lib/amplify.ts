@@ -22,10 +22,12 @@ if (eventsConfig) {
       Events: {
         endpoint: eventsConfig.url,
         region: eventsConfig.aws_region,
-        defaultAuthMode: "userPool",
+        // デモ用にログイン不要。ゲスト（未認証 IAM）の一時認証情報で接続する
+        defaultAuthMode: "iam",
       },
     },
   });
 }
 
-export const client = generateClient<Schema>();
+// デモ用にログイン不要。全リクエストをゲスト（未認証 IAM = identityPool）で発行する
+export const client = generateClient<Schema>({ authMode: "identityPool" });

@@ -96,41 +96,55 @@ const outboxPipe = new CfnPipe(eventsStack, "OrderOutboxPipe", {
 outboxPipe.node.addDependency(outboxPipeRole);
 
 // AppSync Events: コンシューマの加工結果をフロントへ push する差分通知パイプ
-// （docs/specs/events-push-path.md）。認証は Cognito User Pool（フロント）+ IAM（バックエンド publish）。
-const userPoolProvider = {
-  authorizationType: AppSyncAuthorizationType.USER_POOL,
-  cognitoConfig: { userPool: backend.auth.resources.userPool },
-};
+// （docs/specs/events-push-path.md）。デモ用にログイン不要としたため、認証は IAM のみ。
+// フロント（Cognito Identity Pool のゲスト＝未認証 IAM）もバックエンド publish も同じ IAM で通す。
 const iamProvider = { authorizationType: AppSyncAuthorizationType.IAM };
 
 const eventApi = new EventApi(eventsStack, "DomainEventApi", {
   apiName: "domain-events",
   authorizationConfig: {
-    authProviders: [userPoolProvider, iamProvider],
-    connectionAuthModeTypes: [AppSyncAuthorizationType.USER_POOL, AppSyncAuthorizationType.IAM],
-    defaultPublishAuthModeTypes: [AppSyncAuthorizationType.USER_POOL, AppSyncAuthorizationType.IAM],
-    defaultSubscribeAuthModeTypes: [
-      AppSyncAuthorizationType.USER_POOL,
-      AppSyncAuthorizationType.IAM,
-    ],
+    authProviders: [iamProvider],
+    connectionAuthModeTypes: [AppSyncAuthorizationType.IAM],
+    defaultPublishAuthModeTypes: [AppSyncAuthorizationType.IAM],
+    defaultSubscribeAuthModeTypes: [AppSyncAuthorizationType.IAM],
   },
 });
 
-// table/{tableId}: テーブル単位の共有チャンネル。認証済み全員が購読・クライアント直接 publish 可。
+// table/{tableId}: テーブル単位の共有チャンネル。ゲスト全員が購読・クライアント直接 publish 可。
 // 注文ステータス更新の push と、クライアント間のカート同期等に使う
 eventApi.addChannelNamespace("table", {
   authorizationConfig: {
-    publishAuthModeTypes: [AppSyncAuthorizationType.USER_POOL, AppSyncAuthorizationType.IAM],
-    subscribeAuthModeTypes: [AppSyncAuthorizationType.USER_POOL, AppSyncAuthorizationType.IAM],
+    publishAuthModeTypes: [AppSyncAuthorizationType.IAM],
+    subscribeAuthModeTypes: [AppSyncAuthorizationType.IAM],
   },
 });
+
+// ゲスト（未認証 IAM ロール）にフロントからの接続・購読・publish を許可する。
+// これがないと匿名クライアントは Event API に繋げない。
+//
+// eventApi.grantXxx() はロール（auth スタック）に events スタックの ARN を参照する
+// ポリシーを付けるため auth→events の依存が生まれ、data→auth→events→data の循環になる。
+// これを避けるため、events を参照しないワイルドカード ARN（apis/*）で auth スタック内に
+// 直接ポリシーを付与する（デモ用途につきスコープはこの広さで十分）。
+const guestRole = backend.auth.resources.unauthenticatedUserIamRole;
+const appsyncApisArn = Stack.of(guestRole).formatArn({
+  service: "appsync",
+  resource: "apis",
+  resourceName: "*",
+});
+guestRole.addToPrincipalPolicy(
+  new PolicyStatement({
+    actions: ["appsync:EventConnect", "appsync:EventPublish", "appsync:EventSubscribe"],
+    resources: [appsyncApisArn],
+  }),
+);
 
 backend.addOutput({
   custom: {
     events: {
       url: `https://${eventApi.httpDns}/event`,
       aws_region: Stack.of(eventsStack).region,
-      default_authorization_type: "AMAZON_COGNITO_USER_POOLS",
+      default_authorization_type: "AWS_IAM",
     },
   },
 });

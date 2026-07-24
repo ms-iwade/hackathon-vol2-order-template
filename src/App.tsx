@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { Authenticator } from "@aws-amplify/ui-react";
 import { events, type EventsChannel } from "aws-amplify/data";
 import type { Schema } from "../amplify/data/resource";
 import type { OrderStatus, OrderStatusChangedPayload } from "../amplify/functions/shared/types";
@@ -34,6 +33,25 @@ interface ReceivedEvent {
   id: string;
   type: string;
   event: unknown;
+}
+
+interface ProductOptions {
+  category?: string;
+  menuNo?: string;
+  imageUrl?: string;
+  spicy?: boolean;
+  alcohol?: boolean;
+}
+
+// options は AWSJSON = 文字列で届くため JSON.parse ガードが必要
+function productOptions(p: Product): ProductOptions {
+  if (typeof p.options !== "string") return {};
+  try {
+    const parsed: unknown = JSON.parse(p.options);
+    return typeof parsed === "object" && parsed !== null ? (parsed as ProductOptions) : {};
+  } catch {
+    return {};
+  }
 }
 
 const STATUS_LABEL: Record<OrderStatus, string> = {
@@ -76,7 +94,9 @@ function describeError(e: unknown): string {
 }
 
 // data-testid 属性は E2E・動作確認用のセレクタ
-function OrderHarness({ loginId, signOut }: { loginId: string; signOut: () => void }) {
+function OrderHarness() {
+  // デモ用にログイン不要。クライアント間 publish の from 表示に使う匿名の識別子
+  const clientId = useRef(`guest-${Math.random().toString(36).slice(2, 8)}`).current;
   const [tableIdInput, setTableIdInput] = useState("table-1");
   const [tableId, setTableId] = useState("table-1");
   const [products, setProducts] = useState<Product[]>([]);
@@ -101,7 +121,8 @@ function OrderHarness({ loginId, signOut }: { loginId: string; signOut: () => vo
   // Product マスタをマウント時に取得（マスタデータ全件取得のためフィルタなし list() 可）
   useEffect(() => {
     void (async () => {
-      const { data, errors } = await client.models.Product.list();
+      // limit 未指定だと既定 100 件で頭打ちになる（メニューは 97 件あり余裕がない）
+      const { data, errors } = await client.models.Product.list({ limit: 500 });
       if (errors && errors.length > 0) {
         setError(errors.map((e) => e.message).join("; "));
         return;
@@ -253,7 +274,7 @@ function OrderHarness({ loginId, signOut }: { loginId: string; signOut: () => vo
     try {
       await events.post(`/table/${tableId}`, {
         type: "ClientPing",
-        from: loginId,
+        from: clientId,
         sentAt: new Date().toISOString(),
       });
       setPublishResult("送信済み");
@@ -315,10 +336,7 @@ function OrderHarness({ loginId, signOut }: { loginId: string; signOut: () => vo
           </button>
         </form>
         <div>
-          <span className="login-id">{loginId}</span>
-          <button type="button" onClick={signOut}>
-            Sign out
-          </button>
+          <span className="login-id">{clientId}</span>
         </div>
       </header>
       <div className="connection-bar">
@@ -338,16 +356,22 @@ function OrderHarness({ loginId, signOut }: { loginId: string; signOut: () => vo
         <p className="error">メニューがありません。`npm run seed` を実行してください</p>
       )}
       <ul className="product-list" data-testid="product-list">
-        {products.map((p) => (
-          <li key={p.id} className="product-item">
-            <span>
-              {p.name}（{p.price}円）
-            </span>
-            <button type="button" data-testid="add-to-cart-button" onClick={() => addToCart(p)}>
-              追加
-            </button>
-          </li>
-        ))}
+        {products.map((p) => {
+          const opts = productOptions(p);
+          return (
+            <li key={p.id} className="product-item">
+              {opts.imageUrl !== undefined && (
+                <img className="product-image" src={opts.imageUrl} alt="" loading="lazy" />
+              )}
+              <span className="product-name">
+                {p.name}（{p.price}円）
+              </span>
+              <button type="button" data-testid="add-to-cart-button" onClick={() => addToCart(p)}>
+                追加
+              </button>
+            </li>
+          );
+        })}
       </ul>
 
       <h2>カート</h2>
@@ -488,14 +512,9 @@ function OrderHarness({ loginId, signOut }: { loginId: string; signOut: () => vo
   );
 }
 
+// デモ用にログイン不要。Authenticator を挟まず、そのまま注文ハーネスを表示する
 function App() {
-  return (
-    <Authenticator>
-      {({ signOut, user }) => (
-        <OrderHarness loginId={user?.signInDetails?.loginId ?? ""} signOut={() => signOut?.()} />
-      )}
-    </Authenticator>
-  );
+  return <OrderHarness />;
 }
 
 export default App;

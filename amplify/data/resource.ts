@@ -11,7 +11,7 @@ const schema = a.schema({
       price: a.integer().required(),
       options: a.json(),
     })
-    .authorization((allow) => [allow.authenticated()]),
+    .authorization((allow) => [allow.guest()]),
 
   Order: a
     .model({
@@ -24,7 +24,7 @@ const schema = a.schema({
     .secondaryIndexes((index) => [
       index("tableId").sortKeys(["placedAt"]).queryField("ordersByTable"),
     ])
-    .authorization((allow) => [allow.authenticated()]),
+    .authorization((allow) => [allow.guest()]),
 
   // 入口API: 検証 → DynamoDB保存のみ行い即レスポンス（イベント発行は outbox が担う）
   placeOrder: a
@@ -34,7 +34,7 @@ const schema = a.schema({
       items: a.json().required(),
     })
     .returns(a.ref("Order"))
-    .authorization((allow) => [allow.authenticated()])
+    .authorization((allow) => [allow.guest()])
     .handler(a.handler.function(placeOrder)),
 });
 
@@ -42,7 +42,9 @@ export type Schema = ClientSchema<typeof schema>;
 
 export const data = defineData({
   schema,
+  // デモ用にログイン不要。Cognito Identity Pool のゲスト（未認証 IAM）をデフォルト認可にする。
+  // ログイン画面は出さないが、匿名の一時 IAM 認証情報で全操作を許可する
   authorizationModes: {
-    defaultAuthorizationMode: "userPool",
+    defaultAuthorizationMode: "identityPool",
   },
 });
