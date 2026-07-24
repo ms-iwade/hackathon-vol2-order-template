@@ -9,6 +9,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "test": "vitest run",
     "format": "oxfmt",
     "preview": "vite preview"
   },
@@ -42,7 +43,8 @@
     "oxlint": "^1.71.0",
     "tsx": "^4.23.0",
     "typescript": "^5.9.3",
-    "vite": "^8.1.1"
+    "vite": "^8.1.1",
+    "vitest": "^3.2.7"
   },
   "overrides": {
     "@aws-amplify/seed": {
