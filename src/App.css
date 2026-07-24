@@ -53,16 +53,39 @@ body {
   letter-spacing: 0.06em;
 }
 
-/* ブランドマーク */
+/* タイトル画面 */
+.title-screen {
+  min-height: 100vh;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  gap: 28px;
+  user-select: none;
+}
+.title-logo {
+  width: min(70vw, 320px);
+  height: auto;
+}
+.title-hint {
+  color: var(--ink-soft);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  animation: title-hint-pulse 1.6s ease-in-out infinite;
+}
+@keyframes title-hint-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+/* ヘッダー / ブランドマーク */
+.app-header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
 .brand-mark {
-  align-self: center;
-  color: var(--brand-red);
-  font-weight: 800;
-  font-style: italic;
-  font-size: 22px;
-  letter-spacing: 0.02em;
-  border-bottom: 3px solid var(--brand-red);
-  padding-bottom: 2px;
+  height: 52px;
+  width: auto;
 }
 .lead {
   color: var(--ink-soft);
@@ -204,8 +227,16 @@ button:disabled {
   font-weight: 700;
   color: var(--ink);
 }
+.swipe-deck {
+  /* .omakase-root の上下パディング(20px+40px)分を差し引き、カードが画面下まで届くようにする */
+  min-height: calc(100vh - 60px);
+}
 .card {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
   border-radius: 22px;
   box-shadow: var(--shadow);
   overflow: hidden;
@@ -214,12 +245,18 @@ button:disabled {
   touch-action: none;
   user-select: none;
 }
+.card.deciding {
+  transition: transform 0.28s ease-out, opacity 0.28s ease-out;
+}
 .card-image {
   width: 100%;
-  height: 300px;
+  flex: 1;
+  min-height: 0;
   object-fit: cover;
   display: block;
   background: var(--cream-deep);
+  -webkit-user-drag: none;
+  user-drag: none;
 }
 .card-image.placeholder {
   display: flex;
@@ -230,6 +267,7 @@ button:disabled {
   padding: 20px;
 }
 .card-body {
+  flex-shrink: 0;
   padding: 18px 18px 22px;
   text-align: center;
 }
@@ -329,9 +367,73 @@ button:disabled {
 .dish-name {
   font-weight: 600;
 }
+.dish-status-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
 .dish-status {
   font-size: 13px;
   color: var(--ink-soft);
+}
+
+/* 調理中アニメーション: 鍋がふるふる揺れて湯気が立ちのぼる */
+.cooking-anim {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 30px;
+  height: 26px;
+}
+.cooking-anim .pot {
+  font-size: 18px;
+  line-height: 1;
+  transform-origin: bottom center;
+  animation: pot-sizzle 0.5s ease-in-out infinite alternate;
+}
+.cooking-anim .steam {
+  position: absolute;
+  bottom: 18px;
+  width: 3px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--ink-soft);
+  opacity: 0;
+  animation: steam-rise 1.4s ease-in-out infinite;
+}
+.cooking-anim .steam:nth-child(1) {
+  left: 6px;
+  animation-delay: 0s;
+}
+.cooking-anim .steam:nth-child(2) {
+  left: 14px;
+  animation-delay: 0.35s;
+}
+.cooking-anim .steam:nth-child(3) {
+  left: 22px;
+  animation-delay: 0.7s;
+}
+@keyframes pot-sizzle {
+  0% {
+    transform: rotate(-4deg);
+  }
+  100% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes steam-rise {
+  0% {
+    transform: translateY(0) scaleY(0.6);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-16px) scaleY(1.2);
+    opacity: 0;
+  }
 }
 .dish.status-SERVED {
   background: #f4faf5;

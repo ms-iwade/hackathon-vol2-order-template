@@ -26,8 +26,8 @@ export function categoryToPart(category: string): Part | null {
   return CATEGORY_TO_PART[category] ?? null;
 }
 
-// 予算配分の優先度順。MAIN が最優先。
-export const PART_ORDER: Part[] = ["MAIN", "APPETIZER", "SOUP_SALAD", "DESSERT", "BREAD"];
+// カードを出す（＝提供する）順序。MAIN が最優先、DESSERT は締めに回す。
+export const PART_ORDER: Part[] = ["MAIN", "APPETIZER", "SOUP_SALAD", "BREAD", "DESSERT"];
 
 // シェアパートの最大枠数（MAIN は人数分のため別扱い）。
 export const PART_MAX_SLOTS: Record<Exclude<Part, "MAIN">, number> = {

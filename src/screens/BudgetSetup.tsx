@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { MenuItem } from "../domain/types";
+import { Header } from "../components/Header";
 
 interface Props {
   memberCount: number;
@@ -22,6 +23,7 @@ export function BudgetSetup({ memberCount, menu, onConfirm }: Props) {
 
   return (
     <div className="screen budget" data-testid="budget-screen">
+      <Header />
       <h1>1人あたり、いくらまで？</h1>
       <p className="member-count">{memberCount}名</p>
 
@@ -39,7 +41,6 @@ export function BudgetSetup({ memberCount, menu, onConfirm }: Props) {
       </div>
 
       <label>
-        自由入力
         <input
           type="number"
           data-testid="budget-input"

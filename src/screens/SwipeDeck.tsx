@@ -5,6 +5,7 @@ import { planBudget, type Pools } from "../course/plan";
 import { emptyNopeTally, pickNext, type NopeTally, type PickContext } from "../course/pick";
 import { buildReason } from "../course/reasons";
 import { useSwipe } from "../hooks/useSwipe";
+import { Header } from "../components/Header";
 
 interface Props {
   menu: MenuItem[];
@@ -86,6 +87,8 @@ export function SwipeDeck({
   const [nopedIds, setNopedIds] = useState<Set<string>>(new Set());
   const [nope, setNope] = useState<NopeTally>(emptyNopeTally());
   const [slotIndex, setSlotIndex] = useState(0);
+  // ボタン押下時もマッチングアプリ風にLIKE/NOPEスタンプを見せてからカードを送る。
+  const [decision, setDecision] = useState<"like" | "nope" | null>(null);
 
   const committedTotal = committed.reduce((s, c) => s + c.item.price, 0);
 
@@ -125,25 +128,33 @@ export function SwipeDeck({
     nopedIds,
   ]);
 
-  function like() {
+  function commitLike() {
     if (!current) return;
     setCommitted((prev) => [...prev, { item: current.item, part: current.part }]);
     setLikedIds((prev) => new Set(prev).add(current.item.id));
     setSlotIndex((i) => i + 1);
   }
 
-  function nopeCard() {
+  function commitNope() {
     if (!current) return;
     setNopedIds((prev) => new Set(prev).add(current.item.id));
     setNope((prev) => penalizeCategory(prev, current.item.category));
     // slotIndex は進めない（同じ枠で次のカードを出す）
   }
 
-  const { state: swipe, handlers } = useSwipe((dir) => {
-    if (!current) return;
-    if (dir === "like") like();
-    else nopeCard();
-  });
+  // スタンプ表示 → カードを送り出すアニメーション → 確定、の順で進める。
+  const DECISION_ANIM_MS = 280;
+  function decide(dir: "like" | "nope") {
+    if (!current || decision) return;
+    setDecision(dir);
+    window.setTimeout(() => {
+      if (dir === "like") commitLike();
+      else commitNope();
+      setDecision(null);
+    }, DECISION_ANIM_MS);
+  }
+
+  const { state: swipe, handlers } = useSwipe((dir) => decide(dir));
 
   // 予算不足の通知
   useEffect(() => {
@@ -181,10 +192,15 @@ export function SwipeDeck({
     remaining: budget - committedTotal,
   });
 
-  const rotate = swipe.dx / 20;
+  // ボタン確定時は画面外まで飛ばし、ドラッグ中は指の位置にそのまま追従させる。
+  const EXIT_DISTANCE = 500;
+  const dx = decision ? (decision === "like" ? EXIT_DISTANCE : -EXIT_DISTANCE) : swipe.dx;
+  const rotate = dx / 20;
+  const stampDir = decision ?? (swipe.dx > 40 ? "like" : swipe.dx < -40 ? "nope" : null);
 
   return (
     <div className="screen swipe-deck" data-testid="swipe-deck">
+      <Header />
       <div className="deck-header">
         <span className="part-label" data-testid="current-part">
           いま{PART_LABEL[current.part]}を選んでいます
@@ -195,9 +211,12 @@ export function SwipeDeck({
       </div>
 
       <div
-        className="card"
+        className={`card ${decision ? "deciding" : ""}`}
         data-testid="swipe-card"
-        style={{ transform: `translateX(${swipe.dx}px) rotate(${rotate}deg)` }}
+        style={{
+          transform: `translateX(${dx}px) rotate(${rotate}deg)`,
+          opacity: decision ? 0 : 1,
+        }}
         {...handlers}
       >
         {current.item.imageUrl ? (
@@ -205,6 +224,7 @@ export function SwipeDeck({
             className="card-image"
             src={current.item.imageUrl}
             alt={current.item.name}
+            draggable={false}
             onError={(e) => {
               e.currentTarget.style.display = "none";
             }}
@@ -219,15 +239,27 @@ export function SwipeDeck({
             {reasonText}
           </p>
         </div>
-        {swipe.dx > 40 && <div className="stamp like">LIKE</div>}
-        {swipe.dx < -40 && <div className="stamp nope">NOPE</div>}
+        {stampDir === "like" && <div className="stamp like">LIKE</div>}
+        {stampDir === "nope" && <div className="stamp nope">NOPE</div>}
       </div>
 
       <div className="deck-buttons">
-        <button type="button" data-testid="nope-button" className="nope" onClick={nopeCard}>
+        <button
+          type="button"
+          data-testid="nope-button"
+          className="nope"
+          disabled={decision !== null}
+          onClick={() => decide("nope")}
+        >
           ✕
         </button>
-        <button type="button" data-testid="like-button" className="like" onClick={like}>
+        <button
+          type="button"
+          data-testid="like-button"
+          className="like"
+          disabled={decision !== null}
+          onClick={() => decide("like")}
+        >
           ♥
         </button>
       </div>

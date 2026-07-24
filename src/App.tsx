@@ -2,9 +2,11 @@ import { useEffect, useReducer, useState } from "react";
 import type { MenuItem } from "./domain/types";
 import { loadMenu } from "./menu/catalog";
 import { initialSession, sessionReducer } from "./session/reducer";
+import { Title } from "./screens/Title";
 import { PartySetup } from "./screens/PartySetup";
 import { BudgetSetup } from "./screens/BudgetSetup";
 import { SwipeDeck } from "./screens/SwipeDeck";
+import { CourseReady } from "./screens/CourseReady";
 import { CourseProgress } from "./screens/CourseProgress";
 import { Finished } from "./screens/Finished";
 import "./App.css";
@@ -15,6 +17,7 @@ function OmakaseApp() {
   const [menu, setMenu] = useState<MenuItem[] | null>(null);
   const [loadError, setLoadError] = useState("");
   const [budgetError, setBudgetError] = useState("");
+  const [started, setStarted] = useState(false);
 
   // メニューをマウント時に取得
   useEffect(() => {
@@ -26,6 +29,10 @@ function OmakaseApp() {
       }
     })();
   }, []);
+
+  if (!started) {
+    return <Title onStart={() => setStarted(true)} />;
+  }
 
   if (loadError !== "") {
     return (
@@ -75,6 +82,14 @@ function OmakaseApp() {
             setBudgetError(`予算が足りません。合計${required}円以上が必要です`);
             dispatch({ type: "HYDRATE", state: { ...state, phase: "budget" } });
           }}
+        />
+      );
+    case "ready":
+      return (
+        <CourseReady
+          course={state.course}
+          onStart={() => dispatch({ type: "CONFIRM_COURSE" })}
+          onRetry={() => dispatch({ type: "RETRY_SWIPE" })}
         />
       );
     case "running":

@@ -1,4 +1,5 @@
 import type { CommittedItem } from "../domain/types";
+import { Header } from "../components/Header";
 
 interface Props {
   course: CommittedItem[];
@@ -9,6 +10,7 @@ export function Finished({ course, onReset }: Props) {
   const total = course.reduce((s, c) => s + c.item.price, 0);
   return (
     <div className="screen finished" data-testid="finished">
+      <Header />
       <h1>コース、完走しました</h1>
       <ol className="dish-list">
         {course.map((c, i) => (

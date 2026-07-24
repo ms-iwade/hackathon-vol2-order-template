@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { MoodExclusion } from "../domain/types";
+import { Header } from "../components/Header";
 
 // 選べるアレルゲン（seed の付与対象と揃える）。
 const ALLERGEN_CHOICES = [
@@ -29,7 +30,7 @@ export function PartySetup({ onConfirm }: Props) {
 
   return (
     <div className="screen party-setup" data-testid="party-setup">
-      <div className="brand-mark">Saizeriya</div>
+      <Header />
       <h1>おまかせコース</h1>
       <p className="lead">人数と苦手なものだけ。あとは全部おまかせ。</p>
 
@@ -68,7 +69,7 @@ export function PartySetup({ onConfirm }: Props) {
       </section>
 
       <section className="field">
-        <h2>今日は無しにするもの</h2>
+        <h2>今日は気分じゃないもの</h2>
         <div className="tile-grid">
           {MOOD_CHOICES.map((m) => (
             <button

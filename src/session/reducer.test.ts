@@ -57,13 +57,30 @@ describe("sessionReducer", () => {
     expect(s.perPersonBudget).toBe(1000);
   });
 
-  test("SET_COURSE で running へ", () => {
+  test("SET_COURSE で ready へ", () => {
     const s = sessionReducer(
       { ...initialSession(), phase: "swipe" },
       { type: "SET_COURSE", course: [committed("m1")] },
     );
-    expect(s.phase).toBe("running");
+    expect(s.phase).toBe("ready");
     expect(s.course).toHaveLength(1);
+  });
+
+  test("CONFIRM_COURSE で running へ", () => {
+    const s = sessionReducer(
+      { ...initialSession(), phase: "ready", course: [committed("m1")] },
+      { type: "CONFIRM_COURSE" },
+    );
+    expect(s.phase).toBe("running");
+  });
+
+  test("RETRY_SWIPE で swipe に戻り course がクリアされる", () => {
+    const s = sessionReducer(
+      { ...initialSession(), phase: "ready", course: [committed("m1")] },
+      { type: "RETRY_SWIPE" },
+    );
+    expect(s.phase).toBe("swipe");
+    expect(s.course).toHaveLength(0);
   });
 
   test("FINISH で done へ", () => {

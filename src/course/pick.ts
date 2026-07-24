@@ -1,5 +1,6 @@
 import type { MenuItem } from "../domain/types";
 import { HEAVY_CATEGORIES } from "../menu/parts";
+import { popularityBonus } from "../menu/popularity";
 
 // セッション全体で累積する Nope 理由の集計。
 export interface NopeTally {
@@ -44,7 +45,11 @@ export function scoreItem(item: MenuItem, ctx: PickContext): number {
   if (isHeavy) s -= 10 * ctx.nope.heavy;
   s -= ctx.nope.expensive * (item.price / 100);
   s -= 5 * (ctx.nope.moodCategories[item.category] ?? 0);
-  if (ctx.likedCategories.includes(item.category)) s -= 8;
+  // 同じカテゴリ（ジャンル）が既に確定していたら、重複数に応じて避ける。
+  const sameCategoryCount = ctx.likedCategories.filter((c) => c === item.category).length;
+  s -= 8 * sameCategoryCount;
+  // サイゼリヤ公式の人気メニュー掲載順が高いほど加点（menu/popularity.ts）。
+  s += popularityBonus(item.id);
   return s;
 }
 

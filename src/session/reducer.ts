@@ -1,6 +1,6 @@
 import type { CommittedItem, MoodExclusion } from "../domain/types";
 
-export type Phase = "setup" | "budget" | "swipe" | "running" | "done";
+export type Phase = "setup" | "budget" | "swipe" | "ready" | "running" | "done";
 
 export interface SessionState {
   phase: Phase;
@@ -16,6 +16,8 @@ export type SessionAction =
   | { type: "SET_PARTY"; headcount: number; allergens: string[]; moods: MoodExclusion[] }
   | { type: "SET_BUDGET"; perPerson: number }
   | { type: "SET_COURSE"; course: CommittedItem[] }
+  | { type: "CONFIRM_COURSE" }
+  | { type: "RETRY_SWIPE" }
   | { type: "FINISH" }
   | { type: "RESET" }
   | { type: "HYDRATE"; state: SessionState };
@@ -38,7 +40,11 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
     case "SET_BUDGET":
       return { ...state, phase: "swipe", perPersonBudget: action.perPerson };
     case "SET_COURSE":
-      return { ...state, phase: "running", course: action.course };
+      return { ...state, phase: "ready", course: action.course };
+    case "CONFIRM_COURSE":
+      return { ...state, phase: "running" };
+    case "RETRY_SWIPE":
+      return { ...state, phase: "swipe", course: [] };
     case "FINISH":
       return { ...state, phase: "done" };
     case "RESET":
