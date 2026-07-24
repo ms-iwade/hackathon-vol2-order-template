@@ -1,0 +1,23 @@
+{
+  "mcpServers": {
+    "notion": {
+      "type": "http",
+      "url": "https://mcp.notion.com/mcp"
+    },
+    "aws-api": {
+      "command": "uvx",
+      "args": [
+        "--env-file",
+        ".env.local",
+        "--from",
+        "awslabs.aws-api-mcp-server",
+        "python",
+        "-m",
+        "awslabs.aws_api_mcp_server.server"
+      ],
+      "env": {
+        "AWS_REGION": "ap-northeast-1"
+      }
+    }
+  }
+}

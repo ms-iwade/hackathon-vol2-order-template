@@ -1,0 +1,175 @@
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.login-id {
+  margin-right: 0.5rem;
+  opacity: 0.7;
+}
+
+form {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+form input {
+  flex: 1;
+  padding: 0.5rem;
+}
+
+.error {
+  color: #c00;
+}
+
+.connection-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.connection-status {
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8em;
+}
+
+.connection-status.connected {
+  background: #d7f5d7;
+  color: #16691a;
+}
+
+.connection-status.disconnected {
+  background: #f5d7d7;
+  color: #8a1616;
+}
+
+.connection-status.connecting {
+  background: #f5eed7;
+  color: #7a5a00;
+}
+
+.event-feed {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+  font-size: 0.85em;
+}
+
+.event-feed li {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+}
+
+.event-body {
+  font-family: ui-monospace, Consolas, monospace;
+  word-break: break-all;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+li {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+}
+
+.product-item,
+.cart-item,
+.order-item {
+  justify-content: space-between;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 0.5rem 0.75rem;
+}
+
+.cart-total {
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.status-badge {
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8em;
+  background: #eee;
+}
+
+.status-badge.status-PLACED {
+  background: #f5eed7;
+  color: #7a5a00;
+}
+
+.status-badge.status-ACCEPTED {
+  background: #dde8f5;
+  color: #1a4d8a;
+}
+
+.status-badge.status-COOKING {
+  background: #f5e0d7;
+  color: #8a4416;
+}
+
+.status-badge.status-SERVED {
+  background: #d7f5d7;
+  color: #16691a;
+}
+
+.order-items {
+  font-family: ui-monospace, Consolas, monospace;
+  word-break: break-all;
+}
+
+time {
+  margin-left: auto;
+  font-size: 0.8em;
+  opacity: 0.6;
+}
+
+.debug-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.85em;
+  border: 1px dashed #ccc;
+  border-radius: 4px;
+  padding: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.debug-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.debug-row input {
+  flex: 1;
+  padding: 0.35rem;
+}
+
+.debug-result {
+  font-family: ui-monospace, Consolas, monospace;
+  word-break: break-all;
+  opacity: 0.85;
+}
