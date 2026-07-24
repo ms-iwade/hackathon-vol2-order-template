@@ -1,0 +1,22 @@
+version: 1
+backend:
+  phases:
+    build:
+      commands:
+        # npm ci は aws-amplify / aws-cdk 依存ツリーの推移的バージョン競合
+        # （@smithy/middleware-retry が要求する uuid@^9 が実際は 11 に解決される 等）で
+        # lock 不整合と判断して失敗する。npm install はこれを許容するため install を使う。
+        - npm install --cache .npm --prefer-offline
+        - npx ampx pipeline-deploy --branch $AWS_BRANCH --app-id $AWS_APP_ID
+frontend:
+  phases:
+    build:
+      commands:
+        - npm run build
+  artifacts:
+    baseDirectory: dist
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - .npm/**/*
