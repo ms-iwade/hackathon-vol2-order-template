@@ -2,7 +2,6 @@ import { useEffect, useReducer, useState } from "react";
 import type { MenuItem } from "./domain/types";
 import { loadMenu } from "./menu/catalog";
 import { initialSession, sessionReducer } from "./session/reducer";
-import { clearSession, loadSession, saveSession } from "./session/storage";
 import { PartySetup } from "./screens/PartySetup";
 import { BudgetSetup } from "./screens/BudgetSetup";
 import { SwipeDeck } from "./screens/SwipeDeck";
@@ -11,10 +10,8 @@ import { Finished } from "./screens/Finished";
 import "./App.css";
 
 function OmakaseApp() {
-  const [state, dispatch] = useReducer(sessionReducer, undefined, () => {
-    const saved = loadSession();
-    return saved ?? initialSession();
-  });
+  // リロードで毎回リセットする（永続化しない）
+  const [state, dispatch] = useReducer(sessionReducer, undefined, initialSession);
   const [menu, setMenu] = useState<MenuItem[] | null>(null);
   const [loadError, setLoadError] = useState("");
   const [budgetError, setBudgetError] = useState("");
@@ -29,11 +26,6 @@ function OmakaseApp() {
       }
     })();
   }, []);
-
-  // 状態が変わるたびに永続化
-  useEffect(() => {
-    saveSession(state);
-  }, [state]);
 
   if (loadError !== "") {
     return (
@@ -91,13 +83,7 @@ function OmakaseApp() {
       );
     case "done":
       return (
-        <Finished
-          course={state.course}
-          onReset={() => {
-            clearSession();
-            dispatch({ type: "RESET" });
-          }}
-        />
+        <Finished course={state.course} onReset={() => dispatch({ type: "RESET" })} />
       );
   }
 }
