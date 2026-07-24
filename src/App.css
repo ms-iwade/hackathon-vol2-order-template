@@ -1,36 +1,129 @@
-.omakase-root {
-  max-width: 640px;
-  margin: 0 auto;
-  padding: 16px;
-  font-family: system-ui, sans-serif;
+/*
+ * サイゼリヤのブランド identity（赤ロゴ＋白地／イタリアンファミリーレストラン）を意識した配色。
+ * 公式カラーコードは非公開のため、サイゼの赤を主役に、クリーム地とイタリアンのグリーンを差し色にする。
+ */
+:root {
+  --brand-red: #e60012; /* サイゼの赤（ヴィヴィッドレッド） */
+  --brand-red-dark: #b3000e;
+  --brand-green: #00723b; /* イタリアン・トラットリアの緑 */
+  --cream: #fbf6ec; /* 温かみのあるクリーム地 */
+  --cream-deep: #f3ead7;
+  --surface: #ffffff;
+  --ink: #2a2320;
+  --ink-soft: #7a7068;
+  --line: #ece1cf;
+  --shadow: 0 6px 20px rgba(80, 40, 10, 0.12);
 }
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.omakase-root {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px 18px 40px;
+  font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", system-ui, sans-serif;
+  min-height: 100vh;
+}
+
 .screen {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
   align-items: stretch;
   text-align: center;
 }
 .screen h1 {
-  font-size: 24px;
+  font-size: 26px;
+  letter-spacing: 0.04em;
+  margin: 0;
 }
-.screen button {
+.screen h2 {
+  font-size: 15px;
+  color: var(--ink-soft);
+  margin: 0 0 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+/* ブランドマーク */
+.brand-mark {
+  align-self: center;
+  color: var(--brand-red);
+  font-weight: 800;
+  font-style: italic;
+  font-size: 22px;
+  letter-spacing: 0.02em;
+  border-bottom: 3px solid var(--brand-red);
+  padding-bottom: 2px;
+}
+.lead {
+  color: var(--ink-soft);
+  font-size: 14px;
+  margin: -8px 0 4px;
+}
+
+/* ボタン共通 */
+button {
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.08s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+button:active {
+  transform: scale(0.97);
+}
+
+.primary-cta,
+.screen > button:not(.tile):not(.secondary) {
+  padding: 15px 16px;
+  border-radius: 14px;
+  border: none;
+  background: var(--brand-red);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  box-shadow: var(--shadow);
+}
+.primary-cta:hover,
+.screen > button:not(.tile):not(.secondary):hover {
+  background: var(--brand-red-dark);
+}
+button:disabled {
+  opacity: 0.35;
+  cursor: default;
+  box-shadow: none;
+}
+.secondary {
   padding: 12px 16px;
   border-radius: 12px;
-  border: none;
-  background: #2a7;
-  color: #fff;
-  font-size: 16px;
-  cursor: pointer;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 14px;
 }
-.screen button.secondary {
-  background: #eee;
-  color: #333;
+
+/* フィールド */
+.field {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px 14px;
+  text-align: left;
+  box-shadow: var(--shadow);
 }
-.screen button:disabled {
-  opacity: 0.4;
-  cursor: default;
+.field .tile-grid {
+  justify-content: flex-start;
 }
+
+/* タイル（選択チップ） */
 .tile-grid {
   display: flex;
   flex-wrap: wrap;
@@ -38,144 +131,231 @@
   justify-content: center;
 }
 .tile {
-  padding: 12px 16px;
-  border: 2px solid #ccc !important;
-  border-radius: 12px;
-  background: #fff !important;
-  color: #333 !important;
-  font-size: 16px;
+  padding: 10px 15px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  min-width: 44px;
 }
 .tile.selected {
-  border-color: #2a7 !important;
-  background: #eafaf1 !important;
+  border-color: var(--brand-red);
+  background: var(--brand-red);
+  color: #fff;
 }
+
 .disclaimer {
-  font-size: 12px;
-  color: #888;
+  font-size: 11px;
+  color: var(--ink-soft);
+  margin: 0 0 10px;
 }
 .error {
-  color: #c33;
+  color: var(--brand-red);
+  font-weight: 600;
+}
+
+/* 予算画面 */
+.budget label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  align-items: center;
+}
+.budget input[type="number"] {
+  width: 160px;
+  padding: 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  font-size: 18px;
+  text-align: center;
+  background: var(--surface);
+  color: var(--ink);
+}
+.member-count {
+  color: var(--ink-soft);
+  font-size: 14px;
+  margin: -8px 0 0;
+}
+.budget-total {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--brand-red);
 }
 
 /* スワイプデッキ */
 .swipe-deck .deck-header {
   display: flex;
   justify-content: space-between;
-  font-size: 14px;
+  align-items: center;
+  font-size: 13px;
+}
+.part-label {
+  color: var(--brand-green);
+  font-weight: 700;
+}
+.remaining {
+  background: var(--cream-deep);
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-weight: 700;
+  color: var(--ink);
 }
 .card {
   position: relative;
-  border-radius: 16px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
   overflow: hidden;
-  background: #fff;
+  background: var(--surface);
+  border: 1px solid var(--line);
   touch-action: none;
   user-select: none;
 }
 .card-image {
   width: 100%;
-  height: 280px;
+  height: 300px;
   object-fit: cover;
   display: block;
+  background: var(--cream-deep);
 }
 .card-image.placeholder {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f0e6d2;
-  color: #333;
+  color: var(--ink-soft);
   font-size: 20px;
+  padding: 20px;
 }
 .card-body {
-  padding: 16px;
+  padding: 18px 18px 22px;
+  text-align: center;
+}
+.card-body h2 {
+  color: var(--ink);
+  font-size: 20px;
+  margin: 0 0 6px;
+  font-weight: 800;
 }
 .card-body .price {
-  font-size: 20px;
-  font-weight: bold;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--brand-red);
+  margin: 0 0 8px;
 }
 .card-body .reason {
-  color: #666;
+  color: var(--ink-soft);
   font-size: 14px;
+  margin: 0;
 }
 .stamp {
   position: absolute;
-  top: 24px;
-  padding: 4px 12px;
-  font-size: 28px;
-  font-weight: bold;
+  top: 26px;
+  padding: 6px 16px;
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
   border: 4px solid;
-  border-radius: 8px;
-  opacity: 0.9;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.85);
 }
 .stamp.like {
-  right: 24px;
-  color: #2a7;
-  border-color: #2a7;
-  transform: rotate(12deg);
+  right: 22px;
+  color: var(--brand-green);
+  border-color: var(--brand-green);
+  transform: rotate(14deg);
 }
 .stamp.nope {
-  left: 24px;
-  color: #c33;
-  border-color: #c33;
-  transform: rotate(-12deg);
+  left: 22px;
+  color: var(--brand-red);
+  border-color: var(--brand-red);
+  transform: rotate(-14deg);
 }
 .deck-buttons {
   display: flex;
   justify-content: center;
-  gap: 24px;
+  gap: 32px;
+  margin-top: 4px;
 }
 .deck-buttons button {
-  width: 88px;
-  height: 88px;
+  width: 72px;
+  height: 72px;
   border-radius: 50%;
-  font-weight: bold;
-  font-size: 16px;
-  border: 3px solid;
+  font-size: 30px;
+  border: 2px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .deck-buttons .like {
-  color: #2a7 !important;
-  border-color: #2a7;
-  background: #fff !important;
+  color: var(--brand-green);
 }
 .deck-buttons .nope {
-  color: #c33 !important;
-  border-color: #c33;
-  background: #fff !important;
-}
-.nope-reasons {
-  display: flex;
-  gap: 8px;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-.nope-reasons button {
-  background: #eee;
-  color: #333;
+  color: var(--brand-red);
 }
 
 /* 進行表 */
+.course-progress h1,
+.finished h1 {
+  color: var(--brand-red);
+}
 .dish-list {
   list-style: none;
   padding: 0;
+  margin: 0;
   text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
 }
-.dish {
+.dish,
+.dish-list > li {
   display: flex;
   justify-content: space-between;
-  padding: 12px;
-  border-bottom: 1px solid #eee;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.dish-list > li:last-child,
+.dish:last-child {
+  border-bottom: none;
+}
+.dish-name {
+  font-weight: 600;
+}
+.dish-status {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.dish.status-SERVED {
+  background: #f4faf5;
 }
 .dish.status-SERVED .dish-name {
   text-decoration: line-through;
-  color: #888;
+  color: var(--ink-soft);
+}
+.dish.status-SERVED .dish-status {
+  color: var(--brand-green);
+  font-weight: 700;
 }
 .dish.status-COOKING {
-  background: #fff8e1;
+  background: #fff8e8;
+}
+.dish.status-COOKING .dish-status {
+  color: #c07a00;
+  font-weight: 700;
 }
 .dish.status-ERROR {
-  background: #fdecea;
+  background: #fdeceb;
 }
 .grand-total {
-  font-size: 20px;
-  font-weight: bold;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--brand-red);
 }

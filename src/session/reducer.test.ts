@@ -19,44 +19,39 @@ function committed(id: string): CommittedItem {
 describe("sessionReducer", () => {
   test("初期はフェーズ setup", () => {
     expect(initialSession().phase).toBe("setup");
+    expect(initialSession().headcount).toBe(0);
   });
 
-  test("ADD_MEMBER でメンバーが増える", () => {
+  test("SET_PARTY: 人数0以下なら setup のまま", () => {
     const s = sessionReducer(initialSession(), {
-      type: "ADD_MEMBER",
-      name: "たろう",
-      allergens: ["小麦"],
-      moods: ["spicy"],
-    });
-    expect(s.members).toHaveLength(1);
-    expect(s.members[0].name).toBe("たろう");
-    expect(s.members[0].id).not.toBe("");
-  });
-
-  test("FINISH_SEATING: メンバー0人なら setup のまま", () => {
-    const s = sessionReducer(initialSession(), { type: "FINISH_SEATING" });
-    expect(s.phase).toBe("setup");
-  });
-
-  test("FINISH_SEATING: 1人以上で budget へ", () => {
-    let s = sessionReducer(initialSession(), {
-      type: "ADD_MEMBER",
-      name: "たろう",
+      type: "SET_PARTY",
+      headcount: 0,
       allergens: [],
       moods: [],
     });
-    s = sessionReducer(s, { type: "FINISH_SEATING" });
+    expect(s.phase).toBe("setup");
+  });
+
+  test("SET_PARTY: 1人以上で budget へ、人数と条件を保存", () => {
+    const s = sessionReducer(initialSession(), {
+      type: "SET_PARTY",
+      headcount: 4,
+      allergens: ["小麦"],
+      moods: ["spicy"],
+    });
     expect(s.phase).toBe("budget");
+    expect(s.headcount).toBe(4);
+    expect(s.allergens).toEqual(["小麦"]);
+    expect(s.moods).toEqual(["spicy"]);
   });
 
   test("SET_BUDGET で swipe へ", () => {
     let s = sessionReducer(initialSession(), {
-      type: "ADD_MEMBER",
-      name: "t",
+      type: "SET_PARTY",
+      headcount: 2,
       allergens: [],
       moods: [],
     });
-    s = sessionReducer(s, { type: "FINISH_SEATING" });
     s = sessionReducer(s, { type: "SET_BUDGET", perPerson: 1000 });
     expect(s.phase).toBe("swipe");
     expect(s.perPersonBudget).toBe(1000);
@@ -77,9 +72,12 @@ describe("sessionReducer", () => {
   });
 
   test("RESET で初期に戻る", () => {
-    const s = sessionReducer({ ...initialSession(), phase: "done" }, { type: "RESET" });
+    const s = sessionReducer(
+      { ...initialSession(), phase: "done", headcount: 4 },
+      { type: "RESET" },
+    );
     expect(s.phase).toBe("setup");
-    expect(s.members).toHaveLength(0);
+    expect(s.headcount).toBe(0);
   });
 
   test("HYDRATE で状態を丸ごと復元", () => {

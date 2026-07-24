@@ -1,8 +1,7 @@
 import type { MenuItem } from "../domain/types";
 
 export interface ReasonContext {
-  assigneeName: string | null; // MAIN のときの担当者
-  excludedByAllergen: { member: string; allergen: string } | null; // 大量除外が効いたとき
+  excludedByAllergen: string | null; // 大量除外が効いたアレルゲン名（無ければ null）
   remaining: number; // 残予算
 }
 
@@ -17,12 +16,8 @@ const PART_NUDGE: Record<string, string> = {
 // 機械が勝手に決めている印象を「気を利かせている」に変えるための一言。
 // 特筆事項を優先度順に拾い、無ければパートに応じた nudge を返す。
 export function buildReason(item: MenuItem, ctx: ReasonContext): string {
-  if (ctx.assigneeName !== null) {
-    return `${ctx.assigneeName}さんの分。${item.name}を選びました`;
-  }
   if (ctx.excludedByAllergen !== null) {
-    const { member, allergen } = ctx.excludedByAllergen;
-    return `${allergen}NGの${member}さんがいるので、これを`;
+    return `${ctx.excludedByAllergen}が苦手な方がいるので、これを`;
   }
   if (ctx.remaining < 600) {
     return `残り${ctx.remaining}円。ここは抑えめに`;

@@ -3,7 +3,7 @@ import type { MenuItem } from "./domain/types";
 import { loadMenu } from "./menu/catalog";
 import { initialSession, sessionReducer } from "./session/reducer";
 import { clearSession, loadSession, saveSession } from "./session/storage";
-import { SeatSetup } from "./screens/SeatSetup";
+import { PartySetup } from "./screens/PartySetup";
 import { BudgetSetup } from "./screens/BudgetSetup";
 import { SwipeDeck } from "./screens/SwipeDeck";
 import { CourseProgress } from "./screens/CourseProgress";
@@ -53,12 +53,10 @@ function OmakaseApp() {
   switch (state.phase) {
     case "setup":
       return (
-        <SeatSetup
-          members={state.members}
-          onAddMember={(name, allergens, moods) =>
-            dispatch({ type: "ADD_MEMBER", name, allergens, moods })
+        <PartySetup
+          onConfirm={(headcount, allergens, moods) =>
+            dispatch({ type: "SET_PARTY", headcount, allergens, moods })
           }
-          onFinish={() => dispatch({ type: "FINISH_SEATING" })}
         />
       );
     case "budget":
@@ -66,7 +64,7 @@ function OmakaseApp() {
         <>
           {budgetError !== "" && <p className="error">{budgetError}</p>}
           <BudgetSetup
-            memberCount={state.members.length}
+            memberCount={state.headcount}
             menu={menu}
             onConfirm={(perPerson) => dispatch({ type: "SET_BUDGET", perPerson })}
           />
@@ -76,7 +74,9 @@ function OmakaseApp() {
       return (
         <SwipeDeck
           menu={menu}
-          members={state.members}
+          headcount={state.headcount}
+          allergens={state.allergens}
+          moods={state.moods}
           perPersonBudget={state.perPersonBudget}
           onCourseReady={(course) => dispatch({ type: "SET_COURSE", course })}
           onInsufficient={(required) => {
