@@ -2250,13 +2250,14 @@ git commit -m "feat: 逐次発注・進行表・完走画面を追加"
 - Create: `src/app.css`
 - Delete: `src/App.css`
 
+> **前提の変更（別セッション b557cf1）:** 認証は廃止済み。Cognito ログインは使わず、ゲスト（未認証 IAM = identityPool）でアクセスする。`src/lib/amplify.ts` の `client` は `generateClient({ authMode: "identityPool" })`、Events は `iam` で設定済み。**したがって App.tsx に `Authenticator` を使わない**（旧テンプレのハーネスも `Authenticator` を外し、そのまま描画する形になっている）。`client.models` / `client.mutations` / `events` は per-call の authMode 指定不要でそのまま使える。
+
 - [ ] **Step 1: App.tsx を差し替える**
 
-Replace entire `src/App.tsx`:
+Replace entire `src/App.tsx`（`Authenticator` は使わない。`OmakaseApp` を直接描画する）:
 
 ```tsx
 import { useEffect, useReducer, useState } from "react";
-import { Authenticator } from "@aws-amplify/ui-react";
 import type { MenuItem } from "./domain/types";
 import { loadMenu } from "./menu/catalog";
 import { initialSession, sessionReducer } from "./session/reducer";
@@ -2359,17 +2360,11 @@ function OmakaseApp() {
 }
 
 function App() {
+  // 認証は廃止済み（ゲストアクセス）。Authenticator を挟まず直接描画する。
   return (
-    <Authenticator>
-      {({ signOut }) => (
-        <main className="omakase-root">
-          <button type="button" className="signout" onClick={signOut}>
-            サインアウト
-          </button>
-          <OmakaseApp />
-        </main>
-      )}
-    </Authenticator>
+    <main className="omakase-root">
+      <OmakaseApp />
+    </main>
   );
 }
 
@@ -2386,12 +2381,6 @@ Create `src/app.css`:
   margin: 0 auto;
   padding: 16px;
   font-family: system-ui, sans-serif;
-}
-.signout {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  font-size: 12px;
 }
 .screen {
   display: flex;
@@ -2591,10 +2580,10 @@ sandbox 起動中の別ターミナルで:
 Run: `npm run seed`
 Expected: `seed_product_exists` / `seed_product_created` のログ。エラーなし。
 
-- [ ] **Step 2: 開発サーバ起動とログイン**
+- [ ] **Step 2: 開発サーバ起動**
 
 Run: `npm run dev`
-ブラウザで http://localhost:5173 を開き、シードユーザー（`seed-user@example.com` / `SeedUser#2026!`）でログイン。
+ブラウザで http://localhost:5173 を開く。認証は廃止済み（ゲストアクセス）のため**ログイン不要**で席作り画面が出る。
 
 - [ ] **Step 3: フェーズ0〜1を通す**
 
